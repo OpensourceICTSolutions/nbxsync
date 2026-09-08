@@ -86,6 +86,31 @@ class ProxySyncIntegrationTests(TestCase):
         self.zabbix_proxy.save.assert_called_once()
         self.zabbix_proxy.update_sync_info.assert_called_once_with(success=True, message='')
 
+    @patch('nbxsync.utils.sync.proxysync.ZabbixProxyGroup.objects.get')
+    def test_sync_from_zabbix_keeps_tls_psk_identity_when_not_returned(self, mock_get_group):
+        self.zabbix_proxy.save = MagicMock()
+        self.zabbix_proxy.update_sync_info = MagicMock()
+        mock_get_group.return_value = self.proxygroup
+
+        # Zabbix >= 5.4 does not return tls_psk_identity from proxy.get
+        data = {
+            'proxyid': '200',
+            'name': 'Synced Proxy',
+            'operating_mode': ZabbixProxyTypeChoices.ACTIVE,
+            'tls_accept': 2,
+            'proxy_groupid': self.proxygroup.proxy_groupid,
+            'local_address': '192.168.1.2',
+            'local_port': '10051',
+            'allowed_addresses': '10.0.0.1',
+        }
+
+        sync = ProxySync(api=MagicMock(), netbox_obj=self.zabbix_proxy)
+        sync.sync_from_zabbix(data)
+
+        self.assertEqual(self.zabbix_proxy.tls_psk_identity, 'psk-id')
+        self.zabbix_proxy.save.assert_called_once()
+        self.zabbix_proxy.update_sync_info.assert_called_once_with(success=True, message='')
+
     @patch('nbxsync.utils.sync.proxysync.ZabbixProxyGroup.objects.get', side_effect=ZabbixProxyGroup.DoesNotExist)
     def test_sync_from_zabbix_handles_missing_group(self, mock_get_group):
         data = {

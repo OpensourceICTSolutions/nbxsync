@@ -97,7 +97,9 @@ class ProxySync(ZabbixSyncBase):
         self.obj.tls_accept = tls_accept
         self.obj.tls_issuer = data.get('tls_issuer', '')
         self.obj.tls_subject = data.get('tls_subject', '')
-        self.obj.tls_psk_identity = data.get('tls_psk_identity', '')
+        # Zabbix >= 5.4 no longer returns tls_psk_identity from proxy.get (write-only, same as tls_psk).
+        # Keep the NetBox value unless Zabbix actually returns one.
+        self.obj.tls_psk_identity = data.get('tls_psk_identity', self.obj.tls_psk_identity)
 
         # # Do not sync tls_psk back — write-only
 
