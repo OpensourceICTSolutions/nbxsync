@@ -131,7 +131,7 @@ None
 
 ### Compatibility
 
-- Maintain backwards compatibility with supported Zabbix release series from 7.0 onwards through their End of Limited Support, following the [Zabbix lifecycle and release policy](https://www.zabbix.com/life_cycle_and_release_policy). This covers LTS and standard releases; Zabbix 6.x and earlier are excluded.
+- Maintain backwards compatibility with supported Zabbix LTS release series from 7.0 onwards through their End of Limited Support, following the [Zabbix lifecycle and release policy](https://www.zabbix.com/life_cycle_and_release_policy). Feature releases may work with compatible APIs but carry no backwards-compatibility commitment. Zabbix 6.4 and earlier are excluded.
 
 ### Bug fixes
 

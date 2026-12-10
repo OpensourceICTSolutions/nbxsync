@@ -40,6 +40,8 @@ Maintained Zabbix support follows the lifecycle policy below. The currently cove
 
 nbxSync maintains backwards compatibility with supported Zabbix LTS release series from **7.0 onwards** through their **End of Limited Support** date, as published in the [Zabbix lifecycle and release policy](https://www.zabbix.com/life_cycle_and_release_policy). This applies to LTS releases. Zabbix 6.4 and earlier are excluded.
 
+Feature releases may also work where their APIs are compatible, but maintaining their backwards compatibility is not part of this commitment.
+
 After a release series reaches that date, future nbxSync releases may drop compatibility with it. See the [Zabbix compatibility policy and support windows](docs/installation.md#zabbix-compatibility).
 
 ---
