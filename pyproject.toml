@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nbxsync"
-version = "1.0.5"
+version = "1.0.6"
 authors = [
   { name="Opensource ICT Solutions", email="info@oicts.com" },
 ]
@@ -18,7 +18,7 @@ classifiers = [
 ]
 keywords = ["netbox", "netbox-plugin", "zabbix", "nbxsync"]
 dependencies = [
-  "zabbix_utils",
+  "zabbix_utils>=2.0.5",
   "pydantic>=2.7,<3",
 ]
 

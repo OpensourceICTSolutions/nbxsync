@@ -153,6 +153,13 @@ class HostInterfaceSyncTests(TestCase):
         params = sync.get_create_params()
         self.assertEqual(params, {})
 
+    def test_get_create_params_uses_matching_zabbix_server(self):
+        other_server = ZabbixServer.objects.create(name='Zabbix Server 2', url='http://other.example.com', token='dummy-token')
+        ZabbixServerAssignment.objects.create(zabbixserver=other_server, hostid='20202', assigned_object_type=self.device_ct, assigned_object_id=self.device.id)
+        self.hostinterface.zabbixserver = other_server
+        sync = HostInterfaceSync(api=None, netbox_obj=self.hostinterface)
+        self.assertEqual(str(sync.get_create_params()['hostid']), '20202')
+
     def test_sync_from_zabbix_sets_snmpv3_fields(self):
         data = {
             'interfaceid': '124',

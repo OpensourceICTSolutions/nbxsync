@@ -6,6 +6,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 
 from .syncbase import ZabbixSyncBase
+from .hostinterfaceapi import delete_hostinterfaces
 from nbxsync.choices import HostInterfaceRequirementChoices, ZabbixHostInterfaceSNMPVersionChoices, ZabbixHostInterfaceTypeChoices, ZabbixInterfaceSNMPV3SecurityLevelChoices
 from nbxsync.choices.syncsot import SyncSOT
 from nbxsync.choices.zabbixstatus import ZabbixHostStatus
@@ -516,7 +517,7 @@ class HostSync(ZabbixSyncBase):
             nb_default_hostinterface_id = netbox_default_id_by_type.get(hostinterface_type)
             zbx_default_hostinterfaceid = zabbix_default_id_by_type.get(hostinterface_type)
 
-            if not zbx_default_hostinterfaceid:
+            if not zbx_default_hostinterfaceid or nb_default_hostinterface_obj is None:
                 # No zabbix interfaces?
                 # Nothing to do here in that case
                 continue
@@ -525,15 +526,12 @@ class HostSync(ZabbixSyncBase):
                 # If NB default interface doesn't exist yet in Zabbix, create it as non-default first
                 if not nb_default_hostinterface_id:
                     syncer = HostInterfaceSync(self.api, nb_default_hostinterface_obj, hostid=hostid)
-                    params = syncer.get_create_params()
-                    if not params:
+                    if not syncer.get_create_params():
                         continue
 
-                    params['main'] = 0  # create as NON-default
-                    created = self.api.hostinterface.create(**params)
-                    hostinterface_id = created.get('interfaceids', [None])[0]
+                    hostinterface_id = syncer.try_create(main=0)
                     if not hostinterface_id:
-                        raise RuntimeError(f'Failed to create interface for type={hostinterface_type}: {created}')
+                        raise RuntimeError(f'Failed to create interface for type={hostinterface_type}')
 
                     nb_default_hostinterface_obj.interfaceid = int(hostinterface_id)
                     nb_default_hostinterface_obj.save()
@@ -553,6 +551,18 @@ class HostSync(ZabbixSyncBase):
                         continue
                     desired_hostinterfaces.append(params)
 
+                # host.update replaces the complete list. Keep other interfaces and
+                # only demote them where NetBox supplies the default for their type.
+                desired_ids = {str(interface['interfaceid']) for interface in desired_hostinterfaces}
+                default_types = {int(interface['type']) for interface in desired_hostinterfaces if int(interface['main']) == 1}
+                for interface in self.api.hostinterface.get(hostids=hostid):
+                    if str(interface['interfaceid']) not in desired_ids:
+                        retained = {'interfaceid': interface['interfaceid']}
+                        if int(interface['type']) in default_types:
+                            retained['type'] = interface['type']
+                            retained['main'] = 0
+                        desired_hostinterfaces.append(retained)
+
                 self.api.host.update(hostid=hostid, interfaces=desired_hostinterfaces)
         return
 
@@ -563,15 +573,17 @@ class HostSync(ZabbixSyncBase):
 
         # Extract the currently expected interfaces
         expected_hostinterfaces = self.context.get('all_objects', {}).get('hostinterfaces', [])
+        # A failed interface sync must not cause existing interfaces to be removed.
+        if any(interface.interfaceid is None for interface in expected_hostinterfaces):
+            return
         expected_ids = {int(expected_hostinterface.interfaceid) for expected_hostinterface in expected_hostinterfaces}
 
         # Get currently assigned hostinterface from Zabbix
-        current_hostinterfaces = self.api.hostinterface.get(output=['extend'], hostids=self.obj.hostid)
+        current_hostinterfaces = self.api.hostinterface.get(output=['interfaceid'], hostids=self.obj.hostid)
         current_ids = {int(current_hostinterface['interfaceid']) for current_hostinterface in current_hostinterfaces}
 
         to_be_deleted = current_ids - expected_ids
-        for id_to_delete in to_be_deleted:
-            self.api.hostinterface.delete(id_to_delete)
+        delete_hostinterfaces(self.api, self.obj.hostid, to_be_deleted)
 
     def sanitize_string(self, input_str, replacement='_'):
         """
