@@ -34,7 +34,7 @@ This plugin bridges the gap between network/source-of-truth documentation and in
 | 1.0.1   | 4.2.0                  | 4.4.x                  | 7.x             |
 | 1.0.0   | 4.3.0                  | 4.4.x                  | 7.x             |
 
-Maintained Zabbix support follows the lifecycle policy below. The currently covered release series are **7.0 LTS, 7.4 and 8.0 LTS**.
+Maintained Zabbix support follows the lifecycle policy below. The currently covered release series are **7.0 LTS and 8.0 LTS**.
 
 ### Zabbix compatibility
 
