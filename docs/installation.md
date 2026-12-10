@@ -26,7 +26,6 @@ The support windows for Zabbix versions supported by nbxSync 1.0.6 are shown bel
 | Zabbix release | End of Limited Support |
 | -------------- | ---------------------- |
 | 7.0 LTS        | 30 June 2029           |
-| 7.4            | 31 May 2027            |
 | 8.0 LTS        | 30 November 2031       |
 
 ### Steps
