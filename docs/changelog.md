@@ -129,6 +129,10 @@ None
 
 ## [1.0.6] - Patch update
 
+### Compatibility
+
+- Maintain backwards compatibility with supported Zabbix release series from 7.0 onwards through their End of Limited Support, following the [Zabbix lifecycle and release policy](https://www.zabbix.com/life_cycle_and_release_policy). This covers LTS and standard releases; Zabbix 6.x and earlier are excluded.
+
 ### Bug fixes
 
 - Support Zabbix 8.0 host interface creation, updates and removal through `host.update`, while retaining the existing API calls for Zabbix 7.x ([#149])

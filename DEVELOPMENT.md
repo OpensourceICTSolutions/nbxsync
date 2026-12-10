@@ -43,5 +43,6 @@ For urgent production fixes:
 
 ## Conventions
 
+- Preserve backwards compatibility with supported Zabbix release series from 7.0 onwards through their End of Limited Support, following the [Zabbix compatibility policy](docs/installation.md#zabbix-compatibility).
 - Keep PR titles meaningful (Conventional Commits encouraged) for clean release notes.
 - No direct pushes to development or main.

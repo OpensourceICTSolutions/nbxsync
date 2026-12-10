@@ -11,9 +11,23 @@ Also, replace `netbox_secrets` with `nbxsync` obviously.
 
 - NetBox >= 4.x
 - Python >= 3.8
-- Zabbix server >= 7.0
+- A supported Zabbix server release from 7.0 onwards (see the compatibility policy below)
 
 In order to install NetBox, please see [their installation instructions](https://netboxlabs.com/docs/netbox/installation/). Once you have a working Netbox installation, proceed with the steps below.
+
+### Zabbix compatibility
+
+nbxSync maintains backwards compatibility with supported Zabbix release series from **7.0 onwards** throughout both Full Support and Limited Support. Compatibility is maintained through each series' **End of Limited Support** date, as published in the [Zabbix lifecycle and release policy](https://www.zabbix.com/life_cycle_and_release_policy). This applies to both LTS and standard releases.
+
+Zabbix 6.x and earlier are excluded: nbxSync's Zabbix compatibility starts at 7.0. After a release series reaches its End of Limited Support, future nbxSync releases may drop compatibility with it.
+
+The support windows for Zabbix versions supported by nbxSync 1.0.6 are shown below, as of 10 December 2026. The linked Zabbix lifecycle page is authoritative if these dates change.
+
+| Zabbix release | End of Limited Support |
+| -------------- | ---------------------- |
+| 7.0 LTS        | 30 June 2029           |
+| 7.4            | 31 May 2027            |
+| 8.0 LTS        | 30 November 2031       |
 
 ### Steps
 

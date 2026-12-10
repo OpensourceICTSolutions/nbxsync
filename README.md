@@ -34,6 +34,12 @@ This plugin bridges the gap between network/source-of-truth documentation and in
 | 1.0.1   | 4.2.0                  | 4.4.x                  |
 | 1.0.0   | 4.3.0                  | 4.4.x                  |
 
+### Zabbix compatibility
+
+nbxSync maintains backwards compatibility with supported Zabbix release series from **7.0 onwards** through their **End of Limited Support** date, as published in the [Zabbix lifecycle and release policy](https://www.zabbix.com/life_cycle_and_release_policy). This applies to both LTS and standard releases. Zabbix 6.x and earlier are excluded.
+
+After a release series reaches that date, future nbxSync releases may drop compatibility with it. See the [Zabbix compatibility policy and support windows](docs/installation.md#zabbix-compatibility).
+
 ---
 
 ## 📦 Installation
