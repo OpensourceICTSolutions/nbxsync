@@ -1,3 +1,7 @@
+from unittest.mock import MagicMock
+
+from zabbix_utils.types import APIVersion
+
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from ipam.models import IPAddress
@@ -106,6 +110,7 @@ class HostSyncTestCase(TestCase):
                     return []
 
         dummy_api = DummyAPI()
+        dummy_api.api_version = lambda: APIVersion('7.0.0')
 
         self.sync = HostSync(api=dummy_api, netbox_obj=self.obj, obj=self.obj)
         # Assign context separately so it's not lost
@@ -528,6 +533,52 @@ class HostSyncTestCase(TestCase):
 
         # Only the unexpected one should be deleted
         self.assertEqual(deleted_ids, [2002])
+
+    def test_verify_hostinterfaces_skips_after_failed_interface_sync(self):
+        self.interface_agent.interfaceid = None
+        self.sync.api = MagicMock()
+        self.sync.verify_hostinterfaces()
+        self.sync.api.hostinterface.get.assert_not_called()
+        self.sync.api.host.update.assert_not_called()
+
+    def test_check_default_hostinterface_preserves_unmanaged_types(self):
+        self.sync.api = MagicMock()
+        self.sync.context['all_objects']['hostinterfaces'] = [self.interface_agent]
+        self.interface_agent.interface_type = 1
+        self.sync.api.hostinterface.get.return_value = [
+            {'interfaceid': '10001', 'type': '1', 'main': '0'},
+            {'interfaceid': '9999', 'type': '1', 'main': '1'},
+            {'interfaceid': '8888', 'type': '2', 'main': '1'},
+        ]
+        self.sync.check_default_hostinterface()
+        interfaces = self.sync.api.host.update.call_args.kwargs['interfaces']
+        self.assertEqual({str(interface['interfaceid']) for interface in interfaces}, {'10001', '9999', '8888'})
+        self.assertIn({'interfaceid': '9999', 'type': '1', 'main': 0}, interfaces)
+        self.assertIn({'interfaceid': '8888'}, interfaces)
+        self.sync.api.host.update.assert_called_once()
+
+    def test_check_default_hostinterface_creates_default_on_zabbix_8(self):
+        self.sync.api = MagicMock()
+        self.sync.api.api_version.return_value = APIVersion('8.0.0')
+        self.sync.context['all_objects']['hostinterfaces'] = [self.interface_agent]
+        self.interface_agent.interfaceid = None
+        self.interface_agent.interface_type = 1
+        existing = {'interfaceid': '9999', 'type': '1', 'main': '1'}
+        self.sync.api.hostinterface.get.side_effect = [
+            [existing],
+            [{'interfaceid': '9999'}],
+            [{'interfaceid': '9999'}, {'interfaceid': '10001'}],
+            [existing, {'interfaceid': '10001', 'type': '1', 'main': '0'}],
+        ]
+        self.sync.check_default_hostinterface()
+        self.assertEqual(self.interface_agent.interfaceid, 10001)
+        calls = self.sync.api.host.update.call_args_list
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0].kwargs['interfaces'][-1]['main'], 0)
+        promoted = next(interface for interface in calls[1].kwargs['interfaces'] if str(interface['interfaceid']) == '10001')
+        self.assertEqual(promoted['main'], 1)
+        self.assertIn({'interfaceid': '9999', 'type': '1', 'main': 0}, calls[1].kwargs['interfaces'])
+        self.sync.api.hostinterface.create.assert_not_called()
 
     def test_delete_raises_runtimeerror_on_api_failure(self):
         self.obj.hostid = '12345'

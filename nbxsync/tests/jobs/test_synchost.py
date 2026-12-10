@@ -1,5 +1,7 @@
 from unittest.mock import MagicMock, patch
 
+from zabbix_utils.types import APIVersion
+
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from ipam.models import IPAddress
@@ -68,6 +70,7 @@ class SyncHostJobTestCase(TestCase):
 
         # Define a stable mock API
         mock_api = MagicMock()
+        mock_api.api_version.return_value = APIVersion('7.0.0')
         mock_api.host.get.return_value = [{'hostid': '12345'}]
         mock_api.host.create.return_value = {'hostids': ['12345']}
         mock_api.host.update.return_value = {'hostids': ['12345']}
