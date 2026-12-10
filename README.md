@@ -24,15 +24,15 @@ This plugin bridges the gap between network/source-of-truth documentation and in
 
 ## Compatibility
 
-| Release | Minimum NetBox Version | Maximum NetBox Version | Zabbix Versions |
-| ------- | ---------------------- | ---------------------- | --------------- |
-| 1.0.6   | 4.2.6                  | 4.6.x                  | 7.x, 8.0 LTS    |
-| 1.0.5   | 4.2.6                  | 4.6.x                  | 7.x             |
-| 1.0.4   | 4.2.0                  | 4.5.x                  | 7.x             |
-| 1.0.3   | 4.2.0                  | 4.5.x                  | 7.x             |
-| 1.0.2   | 4.2.0                  | 4.5.x                  | 7.x             |
-| 1.0.1   | 4.2.0                  | 4.4.x                  | 7.x             |
-| 1.0.0   | 4.3.0                  | 4.4.x                  | 7.x             |
+| Release | Minimum NetBox Version | Maximum NetBox Version | Zabbix LTS Versions |
+| ------- | ---------------------- | ---------------------- | ------------------- |
+| 1.0.6   | 4.2.6                  | 4.6.x                  | 7.0 LTS, 8.0 LTS    |
+| 1.0.5   | 4.2.6                  | 4.6.x                  | 7.0 LTS             |
+| 1.0.4   | 4.2.0                  | 4.5.x                  | 7.0 LTS             |
+| 1.0.3   | 4.2.0                  | 4.5.x                  | 7.0 LTS             |
+| 1.0.2   | 4.2.0                  | 4.5.x                  | 7.0 LTS             |
+| 1.0.1   | 4.2.0                  | 4.4.x                  | 7.0 LTS             |
+| 1.0.0   | 4.3.0                  | 4.4.x                  | 7.0 LTS             |
 
 Maintained Zabbix support follows the lifecycle policy below. The currently covered release series are **7.0 LTS and 8.0 LTS**.
 
