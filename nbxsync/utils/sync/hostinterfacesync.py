@@ -1,6 +1,7 @@
 from ipam.models import IPAddress
 from nbxsync.models import ZabbixServerAssignment
 
+from .hostinterfaceapi import create_hostinterface, update_hostinterface
 from .syncbase import ZabbixSyncBase
 
 
@@ -11,6 +12,16 @@ class HostInterfaceSync(ZabbixSyncBase):
     def api_object(self):
         return self.api.hostinterface
 
+    def try_create(self, **overrides):
+        try:
+            return create_hostinterface(self.api, {**self.get_create_params(), **overrides})
+        except Exception as err:
+            raise RuntimeError(f'{self.__class__.__name__} creation failed: {err}') from err
+
+    def update_in_zabbix(self, **kwargs):
+        hostid = self.get_create_params()['hostid']
+        return update_hostinterface(self.api, hostid, self.get_update_params())
+
     def get_name_value(self):
         return self.obj.assigned_object.name
 
@@ -20,7 +31,7 @@ class HostInterfaceSync(ZabbixSyncBase):
 
         if not hostid:
             # No HostID, get it from the assignment
-            zbxserverassignment = ZabbixServerAssignment.objects.filter(assigned_object_type=self.obj.assigned_object_type, assigned_object_id=self.obj.assigned_object.id).first()
+            zbxserverassignment = ZabbixServerAssignment.objects.filter(assigned_object_type=self.obj.assigned_object_type, assigned_object_id=self.obj.assigned_object.id, zabbixserver=self.obj.zabbixserver).first()
             # If the assignment isnt found... Return
             if not zbxserverassignment:
                 return {}

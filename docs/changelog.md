@@ -127,6 +127,21 @@ None
 
 - Dropped support for NetBox < 4.2.6 in order to support NetBox 4.6.X ([#98])
 
+## [1.0.6] - Patch update
+
+### Bug fixes
+
+- Support Zabbix 8.0 host interface creation, updates and removal through `host.update`, while retaining the existing API calls for Zabbix 7.x ([#149])
+- Preserve other host interfaces when switching the default interface
+- Keep interfaces intact when an expected interface has not synchronized successfully
+- Resolve host interface assignments against the correct Zabbix server
+- Align CI with the `development` branch and verify the release tag matches the package version before publishing
+
+### Breaking changes
+
+None
+
+[#149]: https://github.com/OpensourceICTSolutions/nbxsync/issues/149
 [#5]: https://github.com/OpensourceICTSolutions/nbxsync/issues/5
 [#20]: https://github.com/OpensourceICTSolutions/nbxsync/issues/20
 [#35]: https://github.com/OpensourceICTSolutions/nbxsync/issues/35
