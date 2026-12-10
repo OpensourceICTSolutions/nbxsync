@@ -579,7 +579,7 @@ class HostSync(ZabbixSyncBase):
         expected_ids = {int(expected_hostinterface.interfaceid) for expected_hostinterface in expected_hostinterfaces}
 
         # Get currently assigned hostinterface from Zabbix
-        current_hostinterfaces = self.api.hostinterface.get(output=['extend'], hostids=self.obj.hostid)
+        current_hostinterfaces = self.api.hostinterface.get(output=['interfaceid'], hostids=self.obj.hostid)
         current_ids = {int(current_hostinterface['interfaceid']) for current_hostinterface in current_hostinterfaces}
 
         to_be_deleted = current_ids - expected_ids

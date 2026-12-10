@@ -19,8 +19,10 @@ class HostInterfaceSync(ZabbixSyncBase):
             raise RuntimeError(f'{self.__class__.__name__} creation failed: {err}') from err
 
     def update_in_zabbix(self, **kwargs):
-        hostid = self.get_create_params()['hostid']
-        return update_hostinterface(self.api, hostid, self.get_update_params())
+        params = self.get_create_params()
+        hostid = params.pop('hostid')
+        params['interfaceid'] = self.obj.interfaceid
+        return update_hostinterface(self.api, hostid, params)
 
     def get_name_value(self):
         return self.obj.assigned_object.name
