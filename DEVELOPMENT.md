@@ -44,4 +44,4 @@ For urgent production fixes:
 ## Conventions
 
 - Keep PR titles meaningful (Conventional Commits encouraged) for clean release notes.
-- No direct pushes to development or main (branch protections enforced).
+- No direct pushes to development or main.
